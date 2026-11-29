@@ -154,6 +154,8 @@ Replace `https://web-xxxx.up.railway.app` with your generated domain.
 | `web` | `SITE_URL` | your web address | Set by you after Generate Domain. |
 | `web` | `ADMIN_TOTP_KEY` | 64 hex characters | Generated once by you (`openssl rand -hex 32`). Never change. |
 | `web` | `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME` | from Brevo | Optional on test deploys; required live. |
+| `web` | `MANAGER_TEST_WEBHOOK_SECRET` | the same value as on Beta's `marketing website` service | Sends each completion to Beta's CRM (contact, consents, answer, source; never the score). Without it, completions wait and go once it is set. |
+| `web` | `BETA_CRM_COMPLETIONS_URL` | optional | Defaults to `https://betaapp.me/api/manager-test/completions`. |
 | `web` | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | from Cloudflare Turnstile | Optional on test deploys; required live. |
 | `scoring` | `ACCOUNT_FINGERPRINT_SECRET` | 64 hex characters | Generated once by you. Never change. Lives only on `scoring`, never in the database. |
 | `web` | `SITE_ENV` | unset, or `production` | Unset on every test/staging deploy. Set to `production` **only** on the live site at launch; it makes the site indexable. Changing it triggers a rebuild, which is needed (it is read at build time). |
@@ -194,6 +196,17 @@ confirmation, and the Phase 9 sequences) through Brevo's transactional API.
 6. **Test.** Upload a statement, send the lead form with your own email: the report arrives
    with the PDF attached. Then sign in from `/signin`. Brevo → Transactional → Logs shows each
    email (tagged `report`, `sign_in`, `account_deleted`).
+
+## Completions to Beta's CRM
+
+Every converted result (lead form, results claimed at sign-in, signed-in retests) is sent to
+Beta's main CRM by `lib/server/betaSync.ts`: right after the action and every 5 minutes
+(`instrumentation.ts`), signed with `MANAGER_TEST_WEBHOOK_SECRET` (HMAC-SHA256 of
+`<timestamp>.<body>`, header `x-beta-signature: sha256=<hex>`, `x-beta-timestamp`). Sent: email,
+name, phone, country, the "managing for others" answer, the two consents, UTMs, introducer, the
+date and whether it was a retest. Never sent: score, band, pillars, metrics, red flags, broker,
+account size. Retries back off and stop after 8 attempts (`results.beta_sync_*` columns hold the
+state); Beta records each result once, so repeats are harmless. The first run sends the backlog.
 
 ## How redeploys work
 

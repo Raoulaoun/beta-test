@@ -80,6 +80,11 @@ export const results = pgTable("results", {
   leftAt: text("left_at"),                              // furthest point reached: score | pillars | lead_form | exit_prompt
   exitPromptShown: boolean("exit_prompt_shown").notNull().default(false),
   convertedAt: ts("converted_at"),
+  // Beta's CRM (betaSync.ts): when this completion reached it, and the bounded retry state.
+  betaSyncedAt: ts("beta_synced_at"),
+  betaSyncAttempts: integer("beta_sync_attempts").notNull().default(0),
+  betaSyncNextAt: ts("beta_sync_next_at"),
+  betaSyncError: text("beta_sync_error"),
   createdAt: created(),
 }, (t) => [
   index("results_account_idx").on(t.accountId, t.createdAt),
