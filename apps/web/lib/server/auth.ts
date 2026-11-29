@@ -2,6 +2,7 @@
 // Codes: only sha256(email:code) is stored, 10 minutes, single use, void after 5 wrong tries,
 // at most 5 codes per email per hour. An unknown email behaves exactly like a wrong code.
 // Signing in also claims results held as pending for the account, and the result on screen.
+import { syncSoon } from "./betaSync.ts";
 import { randomInt } from "node:crypto";
 import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { db, schema as s } from "../db/index.ts";
@@ -83,6 +84,7 @@ export async function verifySignInCode(rawEmail: string, rawCode: string, attach
 // Signing in claims the results held for the account and opens a session.
 async function signedIn(accountId: string): Promise<string> {
   await db().update(s.results).set({ accountId, pendingAccountId: null }).where(eq(s.results.pendingAccountId, accountId));
+  syncSoon(); // results claimed at sign-in reach Beta's CRM now
   await db().update(s.accounts).set({ lastSignInAt: new Date() }).where(eq(s.accounts.id, accountId));
   return createSession(accountId);
 }

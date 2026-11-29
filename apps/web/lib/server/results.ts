@@ -1,4 +1,5 @@
 import { and, eq, isNull, lt } from "drizzle-orm";
+import { syncSoon } from "./betaSync.ts";
 import { db, schema as s } from "../db/index.ts";
 import type { CoachFinding, ScoreResult } from "../types.ts";
 import { newToken, sameHash, sha256 } from "./crypto.ts";
@@ -81,6 +82,7 @@ export async function saveResult(r: EngineResult, ctx: Attribution & { device: s
       data: { text: f.text, action: f.action, impact: f.impact, ...f.data }, rank: f.rank,
     })));
   }
+  if (ctx.accountId) syncSoon(); // a signed-in retest reaches Beta's CRM
   return { id: row.id, accessToken };
 }
 

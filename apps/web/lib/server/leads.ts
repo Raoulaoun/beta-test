@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 import { db, schema as s } from "../db/index.ts";
+import { syncSoon } from "./betaSync.ts";
 import { ownedResult, recordEvent } from "./results.ts";
 
 export const MANAGE: Record<string, "no" | "friends_family" | "formal"> = {
@@ -96,6 +97,7 @@ export async function submitLead(v: LeadInput, signedInAccountId: string | null)
       .where(eq(s.results.id, result.id));
     return { kind: "ok" as const, accountId, created, pending, email };
   }).then(async (out) => {
+    if (!out.pending) syncSoon(); // the completion to Beta's CRM (a pending result goes once its owner signs in)
     if (!result.convertedAt) {
       await recordEvent("lead_submitted", { campaign: result.campaign, resultId: result.id, device: result.device });
       if (result.exitPromptShown) await recordEvent("exit_prompt_converted", { campaign: result.campaign, resultId: result.id, device: result.device });
