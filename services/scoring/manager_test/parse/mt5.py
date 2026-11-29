@@ -6,8 +6,10 @@ The account number is masked here and the raw value never leaves this module.
 import re
 from datetime import datetime
 
-from ..errors import EmptyReport, Mt4Statement, NotAReport
+from ..errors import EmptyReport, NotAReport
+from ..fingerprint import account_fingerprint
 from ..model import BalanceEvent, OpenPosition, Position, Statement
+from .opening import with_opening_balance
 from .grid import Grid
 
 SECTIONS = {"positions", "orders", "deals", "open positions", "working orders", "results", "summary"}
@@ -70,6 +72,7 @@ def mask_account(number: str) -> str:
 def _parse_header(rows: Grid) -> dict:
     out: dict = {"broker": None, "server": None, "currency": None,
                  "account_masked": None, "account_type_field": None, "report_time": None}
+    number = None
     for row in rows:
         for label in ("account", "company", "broker", "date"):
             value = _header_value(row, label)
@@ -78,7 +81,8 @@ def _parse_header(rows: Grid) -> dict:
             if label == "account":
                 m = re.match(r"^\s*(\d+)\s*(?:\((.*)\))?", value)
                 if m:
-                    out["account_masked"] = mask_account(m.group(1))
+                    number = m.group(1)
+                    out["account_masked"] = mask_account(number)
                     parts = [p.strip() for p in (m.group(2) or "").split(",")]
                     if len(parts) >= 1 and parts[0]:
                         out["currency"] = parts[0]
@@ -90,6 +94,7 @@ def _parse_header(rows: Grid) -> dict:
                 out["broker"] = value
             elif label == "date":
                 out["report_time"] = _time(value)
+    out["account_fingerprint"] = account_fingerprint(number, out["server"])
     return out
 
 
@@ -138,6 +143,7 @@ def _positions(rows: Grid) -> list[Position]:
         if open_t is None or close_t is None or direction not in TRADE_TYPES:
             continue
         sl = _num(r.get("s/l"))
+        tp = _num(r.get("t/p"))
         out.append(Position(
             position_id=_text(r.get("position")),
             symbol=_text(r.get("symbol")),
@@ -151,6 +157,7 @@ def _positions(rows: Grid) -> list[Position]:
             commission=_num(r.get("commission")) or 0.0,
             swap=_num(r.get("swap")) or 0.0,
             profit=_num(r.get("profit")) or 0.0,
+            take_profit=tp if tp else None,
         ))
     out.sort(key=lambda p: (p.open_time, p.close_time, p.position_id))
     return out
@@ -174,33 +181,45 @@ def _open_positions(rows: Grid) -> list[OpenPosition]:
     return out
 
 
+def _summary_value(rows: Grid, label: str) -> float | None:
+    """A 'Label:' row under Open Positions (Balance, Floating P/L, Equity)."""
+    for row in rows:
+        cells = _non_empty(row)
+        if len(cells) >= 2 and cells[0][1].rstrip(":").strip().lower() == label:
+            return _num(cells[1][1])
+    return None
+
+
 def _events(rows: Grid) -> list[BalanceEvent]:
-    out = []
+    out, opening = [], None
     for r in _table(rows):
         t = _time(r.get("time"))
         if t is None:
             continue
         kind = _text(r.get("type")).lower()
         amount = sum(_num(r.get(c)) or 0.0 for c in ("profit", "commission", "fee", "swap"))
+        running = _num(r.get("balance"))
+        if opening is None and running is not None:
+            # The first row's running balance, minus its own amount, is what the account
+            # held before the export starts (0 for an All History export).
+            opening = running - amount
         if amount == 0:
             continue
         out.append(BalanceEvent(time=t, amount=amount, is_cash_flow=kind in CASH_FLOW_TYPES))
     # Stable sort keeps the report's own order for events in the same second.
     out.sort(key=lambda e: e.time)
-    return out
+    return with_opening_balance(out, opening)
 
 
 def parse_grid(grid: Grid) -> Statement:
     header_rows, sections = _split_sections(grid)
     if "deals" not in sections or "positions" not in sections:
-        text = " ".join(_text(c) for row in grid[:200] for c in row).lower()
-        if "closed transactions" in text:
-            raise Mt4Statement()
         raise NotAReport("missing Positions or Deals section")
 
     stmt = Statement(**_parse_header(header_rows))
     stmt.positions = _positions(sections["positions"])
     stmt.open_positions = _open_positions(sections.get("open positions", []))
+    stmt.equity = _summary_value(sections.get("open positions", []), "equity")
     stmt.events = _events(sections["deals"])
     if not stmt.positions:
         raise EmptyReport()

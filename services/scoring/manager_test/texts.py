@@ -25,6 +25,8 @@ def load(path: str | None = None) -> dict:
     advice: dict[str, dict] = {}
     red_flags: dict[str, str] = {}
     headlines: dict[str, dict] = {}
+    tables: dict[str, dict[str, str]] = {}  # every 2-column table, by section heading
+    coach: dict[str, dict[str, str]] = {}
 
     section = ""
     current: str | None = None
@@ -45,6 +47,16 @@ def load(path: str | None = None) -> dict:
             else:
                 red_flags[current] = ""
             continue
+        if section.startswith("coach insights") and line.startswith("|"):
+            cells = [_clean(c) for c in line.strip("|").split("|")]
+            if len(cells) == 4 and cells[0] != "Area" and not set(cells[0]) <= {"-", " "}:
+                coach[cells[0]] = {"working": cells[1], "costing": cells[2], "action": cells[3]}
+            continue
+        if line.startswith("|") and not section.startswith("headline"):
+            cells = [_clean(c) for c in line.strip("|").split("|")]
+            if len(cells) == 2 and cells[0] not in ("Case", "Where") and not set(cells[0]) <= {"-", " "}:
+                tables.setdefault(section, {})[cells[0]] = cells[1]
+            continue
         if section.startswith("headline") and line.startswith("|"):
             cells = [_clean(c) for c in line.strip("|").split("|")]
             if len(cells) == 3 and cells[0] not in ("Metric", "---") and not set(cells[0]) <= {"-", " "}:
@@ -60,4 +72,9 @@ def load(path: str | None = None) -> dict:
         elif section.startswith("red flag"):
             red_flags[current] = _clean(red_flags[current] + " " + line)
 
-    return {"advice": advice, "red_flags": red_flags, "headlines": headlines}
+    def table(prefix: str) -> dict[str, str]:
+        return next((t for name, t in tables.items() if name.startswith(prefix)), {})
+
+    return {"advice": advice, "red_flags": red_flags, "headlines": headlines,
+            "panel": table("red-flag panel"), "messages": table("upload errors"),
+            "copy": table("early score"), "coach": coach}

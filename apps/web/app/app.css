@@ -1,0 +1,63 @@
+/* Hover states the design declares with style-hover (inline styles can't express :hover). */
+.mt-hover-light:hover { color: #F5F6F4 !important; }
+.mt-hover-mint:hover { color: #9FDCBE !important; }
+html { scroll-behavior: auto; }
+.mt-hover-border:hover { border-color: #0B1F3A !important; }
+.mt-hover-navy:hover { color: #0B1F3A !important; }
+
+/* Lead-form modal (built from the design's exit prompt): bottom sheet on phones, centered
+   dialog from 900px, the results layout's breakpoint. */
+.mt-modal-ov { font-family:var(--site-font-body); color:#1C2430; position:fixed; left:0; right:0; top:var(--mt-vvt,0px); height:var(--mt-vvh,100dvh); z-index:60; background:rgba(11,31,58,0.62); display:flex; align-items:flex-end; justify-content:center; }
+.mt-modal { position:relative; width:100%; height:calc(var(--mt-vvh,100dvh) - 12px); overflow-y:auto; overscroll-behavior:contain; background:#FFFFFF; border-radius:24px 24px 0 0; padding:0 20px calc(24px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; box-shadow:0 -20px 60px -30px rgba(0,0,0,0.5); animation:mtsheet 0.28s ease; outline:none; }
+.mt-modal-x { position:sticky; top:10px; align-self:flex-end; flex-shrink:0; margin:10px -10px -44px 0; z-index:1; width:44px; height:44px; border:none; border-radius:50%; background:#F3F4F2; color:#0B1F3A; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.mt-modal form { padding-top:16px; }
+@keyframes mtsheet { from { transform:translateY(40px); opacity:0; } }
+@keyframes mtpop { from { transform:translateY(12px); opacity:0; } }
+@media (min-width:900px) {
+  .mt-modal-ov { align-items:center; padding:24px; }
+  .mt-modal { max-width:560px; height:auto; max-height:calc(var(--mt-vvh,100dvh) - 48px); border-radius:24px; padding:0 36px 36px; box-shadow:0 40px 80px -30px rgba(0,0,0,0.6); animation:mtpop 0.2s ease; }
+  .mt-modal form { padding-top:24px; }
+}
+@media (prefers-reduced-motion:reduce) { .mt-modal { animation:none; } }
+
+/* "Get my full report" sticky bar on phones (hidden from 900px, where the form sits beside
+   the score). Shown only while the button under the score and the inline form are off screen. */
+.mt-sticky-cta { position:fixed; left:0; right:0; bottom:0; z-index:40; padding:12px 20px calc(12px + env(safe-area-inset-bottom)); background:#FFFFFF; border-top:1px solid #DDE2E7; box-shadow:0 -12px 32px -20px rgba(11,31,58,0.35); transform:translateY(110%); transition:transform 0.2s ease; }
+.mt-sticky-cta[data-show="true"] { transform:none; }
+@media (min-width:900px) { .mt-sticky-cta { display:none; } }
+@media (prefers-reduced-motion:reduce) { .mt-sticky-cta { transition:none; } }
+@media (max-width:899.98px) { [data-screen]:has(.mt-sticky-cta) { padding-bottom:calc(80px + env(safe-area-inset-bottom)); } }
+
+/* Account pages (design/account): layout classes, as in the design. */
+.ac-wrap { max-width:1200px; margin:0 auto; padding:0 20px; width:100%; }
+.ac-dash { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.ac-two { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.ac-pad { padding:22px; }
+.ac-dsk { display:none; }
+.ac-mobbar { position:sticky; bottom:0; z-index:5; padding:12px 20px calc(12px + env(safe-area-inset-bottom)); background:rgba(250,250,248,0.94); backdrop-filter:blur(8px); border-top:1px solid #DDE2E7; }
+.ac-hover-light:hover { background:rgba(245,246,244,0.08) !important; color:#FFFFFF !important; }
+.ac-hover-navy:hover { border-color:#0B1F3A !important; color:#0B1F3A !important; }
+@media (min-width:900px) {
+  .ac-wrap { padding:0 40px; }
+  .ac-dash { grid-template-columns:minmax(0,1.15fr) minmax(0,0.85fr); gap:24px; }
+  .ac-span { grid-column:1 / -1; }
+  .ac-two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
+  .ac-pad { padding:32px; }
+  .ac-dsk { display:inline-flex; }
+  .ac-mobbar { display:none; }
+}
+
+/* Sign in with a code (design: Manager Test Sign In). */
+@keyframes sispin { to { transform:rotate(360deg); } }
+@keyframes sicaret { 50% { opacity:0; } }
+.si-input:focus { border-color:#0E6B4F !important; box-shadow:0 0 0 3px rgba(14,107,79,0.22); }
+.ac-hover-green:hover { background:#0B5A42 !important; color:#FFFFFF !important; }
+
+/* Results: sign-in dialog from the signed-out banner (design/flow .mt-si): bottom sheet on
+   phones, 520px dialog from 900px. */
+.mt-si-back { position:fixed; inset:0; z-index:69; background:rgba(11,31,58,0.62); }
+.mt-si { position:fixed; z-index:70; left:0; right:0; bottom:0; max-height:calc(100% - 24px); overflow-y:auto; background:#FFFFFF; border-radius:24px 24px 0 0; padding:28px 20px calc(24px + env(safe-area-inset-bottom)); font-family:var(--site-font-body); color:#1C2430; outline:none; animation:mtsheet 0.28s ease; }
+@media (min-width:900px) {
+  .mt-si { left:50%; right:auto; bottom:auto; top:50%; width:520px; transform:translate(-50%,-50%); border-radius:24px; padding:36px; animation:none; }
+}
+.mt-hover-navybg:hover { background:#14304F !important; color:#FFFFFF !important; }

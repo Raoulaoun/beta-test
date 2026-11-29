@@ -178,7 +178,8 @@ The PDF uses Beta's brand system. Every page carries "The Manager Test by Beta" 
 
 - Two sizes: story (1080×1920) and post (1080×1080)
 - Shows: first name (optional, toggle), score, band, five mini pillar bars, "The Manager Test by Beta", the tool's web address
-- Never shows: money amounts, return %, balance, broker, account number
+- Never shows: money amounts, return %, balance, broker, account number, coach lines (score, band and pillars only)
+- A money-amount check runs as a safety net on every shareable surface
 - Generated on the fly as an image. The trader downloads it; nothing is posted for them.
 
 ## Lead capture and CRM
@@ -273,7 +274,7 @@ Two small services on Railway, separate from the Beta platform: a Next.js site a
 | PDF | HTML templates rendered to PDF in the scoring service (WeasyPrint) | Full report |
 | Share cards | Server-side image generation in Next.js (Satori / OG image) | Story and post PNGs |
 | Database | Postgres on Railway | Leads and results; never raw statements |
-| Email | A transactional email service (Resend or Postmark) plus a scheduled job for sequences | Report delivery, follow-up, daily digest |
+| Email | Brevo (transactional API) plus a scheduled job for sequences | Report delivery, follow-up, daily digest |
 | CRM | Built-in funnel CRM: admin area of the same Next.js app, same database | Single source for follow-up |
 | Protection | Cloudflare Turnstile, rate limit 10 uploads per IP per hour | Stop bots and abuse |
 | Analytics | Meta Pixel and GA4 events: upload\_started, score\_shown, lead\_submitted, card\_downloaded, calculator\_used | Ad optimization and funnel tracking |
@@ -315,6 +316,13 @@ It appears on the results screen, on every PDF page and on the calculator pages.
 
 - [ ] Counsel reviews the disclaimer, band names and follow-up email wording
 - [ ] Privacy policy published
+- [ ] **Blocker:** real export screenshots (desktop + mobile) replace the tutorial placeholders. No video clip in v1.
+- [ ] Counsel review of coach-insight wording (instrument, session and direction named only to describe the trader's own past results)
+- [x] Copy for the sign-in code email (design/emails/code-email)
+- [x] Signed-out banner: sign in with a code (links removed)
+- [ ] Copy for the account-deleted confirmation email (placeholder in the code until supplied)
+- [ ] Company postal address for the email footer (placeholder "[Company postal address]" in the report and code emails)
+- [ ] One-click unsubscribe page (the report email links to Settings until the Phase 9 emails add it)
 
 ## Build order and acceptance tests
 
@@ -342,6 +350,7 @@ Build the scoring engine first and make it pass the synthetic tests before any s
 - [ ] MT4 file, empty report and non-report file each give a clear error
 - [ ] No raw statement or account number is found anywhere in the database or logs
 - [ ] Share card shows no money amounts or returns
+- [ ] Share card shows no coach lines; the money-amount check passes on every shareable surface
 - [ ] A 60+ lead appears in the next daily digest with a working WhatsApp link
 
 ## Launch and campaigns

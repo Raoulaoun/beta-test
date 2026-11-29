@@ -1,34 +1,32 @@
-"""Statement errors. Each carries a stable code; the web app maps codes to copy.
-
-Only the MT4 message is fixed by the spec. Copy for the other codes is still to be
-approved, so `message` is an internal description, not user-facing text.
+"""Statement errors. Each carries a stable code; the user-facing message comes from
+docs/advice-texts.md ("Upload errors and result notes"), word for word.
 """
 
 
 class StatementError(Exception):
-    code = "invalid_file"
-    message = "The file could not be read as an MT5 report."
+    code = "not_a_report"
+    doc_case = "Not a report"
 
     def __init__(self, detail: str | None = None):
-        super().__init__(detail or self.message)
+        super().__init__(detail or self.code)
         self.detail = detail
+
+    @property
+    def message(self) -> str:
+        from . import texts
+        return texts.load()["messages"][self.doc_case]
 
 
 class FileTooLarge(StatementError):
     code = "file_too_large"
-    message = "The file is larger than 10 MB."
-
-
-class Mt4Statement(StatementError):
-    code = "mt4_file"
-    message = "This looks like an MT4 file, we only support MT5 for now"
+    doc_case = "File too large"
 
 
 class NotAReport(StatementError):
     code = "not_a_report"
-    message = "The file is not an MT5 ReportHistory export."
+    doc_case = "Not a report"
 
 
 class EmptyReport(StatementError):
     code = "empty_report"
-    message = "The report has no closed trades."
+    doc_case = "Empty report"

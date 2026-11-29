@@ -263,3 +263,118 @@ Managers protect themselves with simple written rules:
 Write these down and keep them next to your screen for the next 90 days. Then take the Manager Test again and see what changed: {retest\_link}
 
 The Beta team
+
+## Upload errors and result notes
+
+Shown under the upload box or on the results screen. Plain, friendly, one action each.
+
+| Case | Message |
+| --- | --- |
+| MT4 file | (No longer an error: MT4 statements are supported.) |
+| Not a report | We couldn't read this file. Upload the statement exported from MT4 or MT5. The guide below shows how. |
+| Empty report | This statement has no closed trades. Choose All History, export again and upload the new file. |
+| File too large | This file is over 10 MB. Export only your account history and try again. |
+| Too many uploads | You've tested several files in a short time. Please try again in an hour. |
+| Server error | Something went wrong on our side. Please try again in a minute. |
+| Losses held open (result note) | Your statement ends with open trades in loss. Losses held open don't count until they're closed, so your real risk may be higher than this score shows. |
+
+## Red-flag panel lines (results screen)
+
+One row per flag found. With several flags, the score is capped once, at the lowest cap, and the summary line says so.
+
+| Case | Line |
+| --- | --- |
+| None | No red flags found |
+| Martingale | Martingale detected. Score capped at 40. |
+| Grid | Grid trading detected. Score capped at 40. |
+| Blown or near-blown account | Drawdown over 50% detected. Score capped at 30. |
+| No stop losses | Almost no stop losses used. This lowers your risk control score. |
+| Losses held open | Open trades in loss at the end of your statement. Your real risk may be higher than this score shows. |
+| Two or more flags (summary line above the rows) | {count} red flags found. Your score is capped at {lowest cap}. |
+| Two or more flags, none of them capping | {count} red flags found. |
+
+## Early score, starter read and MT4 copy
+
+| Where | Copy |
+| --- | --- |
+| Upload box, main line | Drop your MT4 or MT5 statement here |
+| Upload box, formats line | MT5: XLSX or HTML report · MT4: HTML statement · up to 10 MB |
+| Landing subline | Upload your MT4 or MT5 statement and get your Manager-Readiness score, judged the way an investor would judge you: risk and discipline first, returns last. |
+| Early score label | Early score |
+| Early score line | Early score, based on {trades} trades over {period}. Upload more history for your full score. |
+| Starter read heading | Your starter read |
+| Starter read line | You have {trades} closed trades so far. Here's what we can already see, and how to build a record investors trust. |
+| Short-period nudge | Your file only covers {period}. Did you choose All History? Export again for a more accurate score. |
+| Retest checkbox | Remind me to retest in 60 days. |
+
+**MT4 export steps (third tab of the guide)**
+
+1. Open the Terminal (Ctrl+T) and click the Account History tab.
+2. Right-click the list and choose All History, so every trade is included.
+3. Right-click again and choose Save as Detailed Report (or Save as Report), then save the file.
+4. Upload the saved file here.
+
+## Sign in with a code, sign out and dashboard links
+
+From the approved design (Manager Test Board: sign-in component, flow, account, code email,
+report email). Use word for word.
+
+| Where | Copy |
+| --- | --- |
+| Header link (signed out) | Sign in |
+| Sign-in title | Sign in to The Manager Test |
+| Sign-in title, from the results banner | Sign in to save this result |
+| Sign-in body | Enter the email you used for your report. We'll send you a code to sign in. |
+| Email error | Enter a full email address, like name@example.com. |
+| Email step note | No password needed. We'll email you a 6-digit code. |
+| Buttons | Send code / Sending · Sign in / Checking · Send a new code · Resend code · Use a different email |
+| Code title | Enter your code |
+| Code body | We sent a 6-digit code to {email}. |
+| Code field label | 6-digit code |
+| Code helper | It works for 10 minutes. Not there? Check your spam folder. |
+| Wrong code | That code isn't right. Check the email and try again. {n} tries left. ("1 try left.") |
+| Expired code | This code has expired. Codes work for 10 minutes. Send a new one to continue. |
+| Too many wrong tries | Too many wrong tries, so this code has stopped working. Send a new one to continue. |
+| Too many codes | You've asked for 5 codes in the last hour. Try again in {minutes} minutes, or use the newest code you already have. |
+| Code resent | Code sent again. Use the newest one. |
+| Results banner, signed out on a known browser | You already have a Manager Test account. Sign in to save this result to your history. · Button: Sign in with a code |
+| Results banner, signed in | You're signed in. This result is saved to your history. · Link: Open my dashboard |
+| Short-period nudge link | See the export guide |
+| Coach notes link | {n} more coach notes in your full report ("1 more coach note …") |
+| Starter metric tip prefix | Tip · |
+| Confirmation card | Your dashboard is ready · Score history, goals and coach notes. You're signed in on this browser. · Button: Open my dashboard |
+| Account menu | Dashboard · Settings · Sign out |
+| Settings block | Signed in on this browser · You stay signed in here for a year. On a shared computer, sign out when you're done. · Button: Sign out |
+| Signed out | You're signed out · Nothing about your account is left on this browser. Your history is safe. Sign in with a code any time. · Buttons: Back to the Manager Test, Sign in again |
+
+**Code email** (design/emails/code-email)
+
+- Subject: {code} is your Manager Test code
+- Preview: It works for 10 minutes. If you didn't ask for it, you can ignore this email.
+- Title: Your sign-in code · Type it on the sign-in screen to open your dashboard.
+- Box: Your code · {code} · It works for 10 minutes.
+- Body: If you didn't ask for this, ignore this email. Nobody can sign in without the code, and it stops working on its own. · We will never ask you for this code by phone, WhatsApp or chat. · The Beta team
+- Footer: The Manager Test by Beta · [Company postal address] · You're receiving this because someone asked to sign in with this email at managertest.betaapp.me. · Privacy policy
+
+**Report email, dashboard block**
+
+- Your dashboard · Your score history, your goal and your coach notes, all in one place. On this device it opens straight away. Anywhere else, we'll email you a code. · Open my dashboard →
+
+## Coach insights (for approval)
+
+Each finding is one line plus one action. "After a big win" has three variants: size-up ≥1.3× and give-back ≥50% (main row), size-up only, give-back only. {segment}, {share}, {pf\_without} and the other fields come from the analysis. A segment needs at least 10 trades.
+
+| Area | Working for you | Costing you | Action when costing |
+| --- | --- | --- | --- |
+| Session | The {segment} session is your edge: {share} of your profit comes from it. | The {segment} session cost you {share} of your losses. Without it, your profit factor would be {pf\_without}. | Trade only the sessions where your record is positive for the next month, then compare. |
+| Hour of day | Your best hours are {segment}. | Trades opened between {segment} lost money overall. | Block those hours in your plan and review after 30 trades. |
+| Day of week | {segment} is your strongest day. | {segment} is your most expensive day: {share} of your losses. | Cut size by half on {segment} until the pattern changes. |
+| Instrument | {segment} carries your results: {share} of your profit. | {segment} produced {share} of your losses. Without it, your profit factor would be {pf\_without}. | Pause {segment} or trade it at half size until you understand why it costs you. |
+| Direction | Your {segment} trades are where your skill shows. | Your {segment} trades lose money overall. | Review your last 10 {segment} trades: what did they have in common? |
+| After a loss | You stay steady after losses. Your results don't change. | After {streak} losses in a row, your win rate drops to {winrate}. | Stop for the session after {streak} losses in a row. |
+| After a big win | You stay disciplined after big wins. | After a big win, you trade {change} bigger and give back {share} of it. | Keep the same size for the 5 trades after any big win. |
+| After a big win: size-up only | You stay disciplined after big wins. | After a big win, you trade {change} bigger on the next trades. | Keep the same size for the 5 trades after any big win. |
+| After a big win: give-back only | You stay disciplined after big wins. | After a big win, you give back {share} of it in the next 5 trades. | Keep the same size for the 5 trades after any big win. |
+| Exits | You let winners reach your targets. | You close {share} of winners before your own target. | Leave your take profit in place, or move your stop to breakeven instead of closing early. |
+| Fatigue | Your quality holds up through the day. | From your {n\_ordinal} trade of the day, you lose money. | Set a limit of {n\_minus\_1} trades per day. |
+| Size consistency | Your risk per trade is consistent. | Your risk per trade swings from {min} to {max}. | Fix one risk percentage per trade and size every position from it. |
