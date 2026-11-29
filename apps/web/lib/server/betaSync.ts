@@ -122,8 +122,9 @@ export async function syncToBeta(opts: { limit?: number; now?: Date; fetchImpl?:
       out.sent++;
       continue;
     }
-    // A refusal for the payload itself (4xx other than 401/403/408/429) won't change on retry.
-    const refused = status >= 400 && status < 500 && ![401, 403, 408, 429].includes(status);
+    // A refusal for the payload itself (4xx other than 401/403/404/408/429) won't change on retry.
+    // 404 is retried: Beta's endpoint may not be deployed yet.
+    const refused = status >= 400 && status < 500 && ![401, 403, 404, 408, 429].includes(status);
     const [cur] = await db().select({ a: s.results.betaSyncAttempts }).from(s.results).where(eq(s.results.id, r.id));
     const attempts = refused ? MAX_ATTEMPTS : (cur?.a ?? 0) + 1;
     await db().update(s.results).set({

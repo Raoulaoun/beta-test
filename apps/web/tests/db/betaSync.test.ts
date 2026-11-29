@@ -101,6 +101,15 @@ test("a completion Beta refuses as invalid is not retried", async () => {
   assert.equal(bad.calls.length, 1);
 });
 
+test("Beta's endpoint not deployed yet (404): retried, not dropped", async () => {
+  process.env.MANAGER_TEST_WEBHOOK_SECRET = SECRET;
+  await convertedLead();
+  const missing = beta(404);
+  assert.equal((await syncToBeta({ fetchImpl: missing.fetchImpl })).failed, 1);
+  const ok = beta();
+  assert.equal((await syncToBeta({ fetchImpl: ok.fetchImpl, now: new Date(Date.now() + 3 * 60_000) })).sent, 1);
+});
+
 test("a result held for another account's owner waits until they sign in", async () => {
   process.env.MANAGER_TEST_WEBHOOK_SECRET = SECRET;
   await convertedLead();
